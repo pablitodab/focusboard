@@ -1,0 +1,8 @@
+.vercel
+.next
+node_modules
+.env.local
+.tools
+tsconfig.tsbuildinfo
+.tmp-*
+.vercel-env-*.txt

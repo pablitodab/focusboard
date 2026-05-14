@@ -3,6 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { eventSchema, goalSchema, habitSchema, taskSchema } from "@/lib/schemas";
+import type { Database } from "@/lib/types";
+
+type TaskInsert = Database["public"]["Tables"]["tasks"]["Insert"];
+type HabitInsert = Database["public"]["Tables"]["habits"]["Insert"];
+type HabitLogInsert = Database["public"]["Tables"]["habit_logs"]["Insert"];
+type GoalInsert = Database["public"]["Tables"]["weekly_goals"]["Insert"];
+type EventInsert = Database["public"]["Tables"]["events"]["Insert"];
 
 async function requireUser() {
   const supabase = await createClient();
@@ -11,7 +18,7 @@ async function requireUser() {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    throw new Error("Sesión no válida.");
+    throw new Error("Sesion no valida.");
   }
 
   return { supabase, user };
@@ -35,7 +42,7 @@ export async function upsertTask(formData: FormData) {
   });
 
   const id = formData.get("id")?.toString();
-  const values = {
+  const values: TaskInsert = {
     user_id: user.id,
     title: payload.title,
     description: payload.description || null,
@@ -47,9 +54,9 @@ export async function upsertTask(formData: FormData) {
   };
 
   if (id) {
-    await supabase.from("tasks").update(values).eq("id", id).eq("user_id", user.id);
+    await supabase.from("tasks").update(values as never).eq("id", id).eq("user_id", user.id);
   } else {
-    await supabase.from("tasks").insert(values);
+    await supabase.from("tasks").insert(values as never);
   }
 
   revalidatePath("/dashboard");
@@ -60,7 +67,7 @@ export async function toggleTask(taskId: string, completed: boolean) {
   const { supabase, user } = await requireUser();
   await supabase
     .from("tasks")
-    .update({ completed, status: completed ? "done" : "todo" })
+    .update(({ completed, status: completed ? "done" : "todo" } satisfies Partial<TaskInsert>) as never)
     .eq("id", taskId)
     .eq("user_id", user.id);
 
@@ -85,15 +92,15 @@ export async function upsertHabit(formData: FormData) {
   });
 
   const id = formData.get("id")?.toString();
-  const values = {
+  const values: HabitInsert = {
     user_id: user.id,
     ...payload
   };
 
   if (id) {
-    await supabase.from("habits").update(values).eq("id", id).eq("user_id", user.id);
+    await supabase.from("habits").update(values as never).eq("id", id).eq("user_id", user.id);
   } else {
-    await supabase.from("habits").insert(values);
+    await supabase.from("habits").insert(values as never);
   }
 
   revalidatePath("/dashboard");
@@ -116,7 +123,8 @@ export async function logHabit(habitId: string) {
     .limit(1);
 
   if (!data?.length) {
-    await supabase.from("habit_logs").insert({ habit_id: habitId });
+    const values: HabitLogInsert = { habit_id: habitId };
+    await supabase.from("habit_logs").insert(values as never);
   }
 
   revalidatePath("/dashboard");
@@ -141,7 +149,7 @@ export async function upsertGoal(formData: FormData) {
     .filter(Boolean)
     .map((title) => ({ title, completed: false }));
 
-  const values = {
+  const values: GoalInsert = {
     user_id: user.id,
     title: payload.title,
     description: payload.description || null,
@@ -152,9 +160,9 @@ export async function upsertGoal(formData: FormData) {
   };
 
   if (id) {
-    await supabase.from("weekly_goals").update(values).eq("id", id).eq("user_id", user.id);
+    await supabase.from("weekly_goals").update(values as never).eq("id", id).eq("user_id", user.id);
   } else {
-    await supabase.from("weekly_goals").insert(values);
+    await supabase.from("weekly_goals").insert(values as never);
   }
 
   revalidatePath("/dashboard");
@@ -170,7 +178,7 @@ export async function upsertEvent(formData: FormData) {
   });
 
   const id = formData.get("id")?.toString();
-  const values = {
+  const values: EventInsert = {
     user_id: user.id,
     title: payload.title,
     start_date: payload.startDate,
@@ -178,9 +186,9 @@ export async function upsertEvent(formData: FormData) {
   };
 
   if (id) {
-    await supabase.from("events").update(values).eq("id", id).eq("user_id", user.id);
+    await supabase.from("events").update(values as never).eq("id", id).eq("user_id", user.id);
   } else {
-    await supabase.from("events").insert(values);
+    await supabase.from("events").insert(values as never);
   }
 
   revalidatePath("/dashboard");

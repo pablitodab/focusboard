@@ -4,6 +4,8 @@
 
 @layer base {
   :root {
+    --font-heading: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
     --background: 222 47% 7%;
     --foreground: 210 40% 96%;
     --card: 222 30% 12%;

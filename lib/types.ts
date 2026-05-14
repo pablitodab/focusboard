@@ -4,6 +4,8 @@ export type Priority = "low" | "medium" | "high";
 export type TaskStatus = "todo" | "in_progress" | "done";
 export type GoalStatus = "planned" | "active" | "done";
 
+type EmptyRelationships = [];
+
 export interface Database {
   public: {
     Tables: {
@@ -33,6 +35,7 @@ export interface Database {
           created_at?: string;
         };
         Update: Partial<Database["public"]["Tables"]["tasks"]["Insert"]>;
+        Relationships: EmptyRelationships;
       };
       habits: {
         Row: {
@@ -54,6 +57,7 @@ export interface Database {
           created_at?: string;
         };
         Update: Partial<Database["public"]["Tables"]["habits"]["Insert"]>;
+        Relationships: EmptyRelationships;
       };
       habit_logs: {
         Row: {
@@ -67,6 +71,7 @@ export interface Database {
           completed_at?: string;
         };
         Update: Partial<Database["public"]["Tables"]["habit_logs"]["Insert"]>;
+        Relationships: EmptyRelationships;
       };
       weekly_goals: {
         Row: {
@@ -92,6 +97,7 @@ export interface Database {
           created_at?: string;
         };
         Update: Partial<Database["public"]["Tables"]["weekly_goals"]["Insert"]>;
+        Relationships: EmptyRelationships;
       };
       events: {
         Row: {
@@ -111,6 +117,7 @@ export interface Database {
           created_at?: string;
         };
         Update: Partial<Database["public"]["Tables"]["events"]["Insert"]>;
+        Relationships: EmptyRelationships;
       };
       profiles: {
         Row: {
@@ -124,8 +131,13 @@ export interface Database {
           created_at?: string;
         };
         Update: Partial<Database["public"]["Tables"]["profiles"]["Insert"]>;
+        Relationships: EmptyRelationships;
       };
     };
+    Views: Record<string, never>;
+    Functions: Record<string, never>;
+    Enums: Record<string, never>;
+    CompositeTypes: Record<string, never>;
   };
 }
 
